@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水仙花数查询</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 20px;
+            background: #f5f7fa;
+            text-align: center;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .sub {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .result-box {
+            background: #ecf0f1;
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .loading {
+            color: #95a5a6;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🌊 水仙花数</h1>
+    <p class="sub">三位数中，各位数字立方和等于自身的数</p>
+
+    <div class="result-box" id="result">点击下方按钮查询</div>
+    <button class="btn" id="fetchBtn">🔍 查 询</button>
+</div>
+
+<script>
+    document.getElementById('fetchBtn').addEventListener('click', async function() {
+        const resultBox = document.getElementById('result');
+        resultBox.innerHTML = '<span class="loading">⏳ 加载中...</span>';
+
+        try {
+            // 这里调用你刚才写的后端接口
+            const response = await fetch('/sxh');
+            if (!response.ok) throw new Error('接口请求失败');
+            const data = await response.json();
+            resultBox.innerHTML = JSON.stringify(data);
+        } catch (error) {
+            resultBox.innerHTML = '❌ 请求失败，请确保后端已启动';
+            console.error(error);
+        }
+    });
+</script>
+
+</body>
+</html>
