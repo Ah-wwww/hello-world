@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh">
 <head>
@@ -8,7 +9,7 @@
         body {
             font-family: Arial, sans-serif;
             max-width: 600px;
-            margin: 100px auto;
+            margin: 80px auto;
             padding: 20px;
             background: #f5f7fa;
             text-align: center;
@@ -29,21 +30,27 @@
             font-size: 14px;
             margin-bottom: 30px;
         }
-        .result-box {
-            background: #ecf0f1;
-            border-radius: 10px;
-            padding: 20px;
-            font-size: 24px;
-            font-weight: bold;
-            color: #2c3e50;
-            min-height: 60px;
+        .input-group {
             display: flex;
-            align-items: center;
             justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .input-group input {
+            padding: 10px 16px;
+            font-size: 16px;
+            border: 1px solid #dce1e8;
+            border-radius: 8px;
+            width: 120px;
+            text-align: center;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
         }
         .btn {
-            margin-top: 20px;
-            padding: 12px 30px;
+            padding: 10px 28px;
             font-size: 16px;
             border: none;
             border-radius: 8px;
@@ -55,39 +62,92 @@
         .btn:hover {
             background: #2980b9;
         }
+        .result-box {
+            background: #ecf0f1;
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-all;
+        }
         .loading {
             color: #95a5a6;
             font-size: 14px;
+            font-weight: normal;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: normal;
+            font-size: 14px;
+        }
+        .hint {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #95a5a6;
         }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h1>🌊 水仙花数</h1>
-    <p class="sub">三位数中，各位数字立方和等于自身的数</p>
+    <h1>🌊 水仙花数查询</h1>
+    <p class="sub">输入位数 n，返回 n 位数的所有水仙花数</p>
 
-    <div class="result-box" id="result">点击下方按钮查询</div>
-    <button class="btn" id="fetchBtn">🔍 查 询</button>
+    <div class="input-group">
+        <input type="number" id="nInput" value="3" min="1" max="10">
+        <button class="btn" id="fetchBtn">🔍 查询</button>
+    </div>
+
+    <div class="result-box" id="result">点击查询查看结果</div>
+    <div class="hint" id="hint">💡 例如：n=3 → 153, 370, 371, 407</div>
 </div>
 
 <script>
-    document.getElementById('fetchBtn').addEventListener('click', async function() {
-        const resultBox = document.getElementById('result');
-        resultBox.innerHTML = '<span class="loading">⏳ 加载中...</span>';
+    const resultBox = document.getElementById('result');
+    const hint = document.getElementById('hint');
+    const nInput = document.getElementById('nInput');
+    const fetchBtn = document.getElementById('fetchBtn');
+
+    fetchBtn.addEventListener('click', async function() {
+        const n = nInput.value.trim();
+        if (!n || isNaN(n) || parseInt(n) < 1 || parseInt(n) > 10) {
+            resultBox.innerHTML = '⚠️ 请输入 1~10 之间的整数';
+            resultBox.className = 'result-box error';
+            return;
+        }
+
+        resultBox.innerHTML = '<span class="loading">⏳ 查询中...</span>';
+        resultBox.className = 'result-box';
 
         try {
-            // 这里调用你刚才写的后端接口
-            const response = await fetch('/sxh');
+            const response = await fetch('/sxh?n=' + n);
             if (!response.ok) throw new Error('接口请求失败');
             const data = await response.json();
-            resultBox.innerHTML = JSON.stringify(data);
+            if (data.length === 0) {
+                resultBox.innerHTML = '😅 该位数没有水仙花数';
+            } else {
+                resultBox.innerHTML = JSON.stringify(data);
+            }
+            hint.innerHTML = '✅ 查询成功，共 ' + data.length + ' 个结果';
         } catch (error) {
-            resultBox.innerHTML = '❌ 请求失败，请确保后端已启动';
+            resultBox.innerHTML = '❌ 请求失败，请确认后端已启动';
+            resultBox.className = 'result-box error';
+            hint.innerHTML = '💡 请先运行 DemoApplication';
             console.error(error);
         }
     });
-</script>
 
+    // 按回车键触发查询
+    nInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            fetchBtn.click();
+        }
+    });
+</script>
 </body>
 </html>
